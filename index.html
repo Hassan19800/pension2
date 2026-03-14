@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة زيادات المعاش 2026</title>
+
+<style>
+body{
+  font-family: Arial;
+  direction: rtl;
+  background:#f4f6f9;
+  margin:0;
+  padding:10px;
+  text-align:center;
+}
+
+.header-container{
+  margin-bottom:15px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.header-container img{
+  width:120px;
+  margin-bottom:10px;
+}
+
+.gift{
+  font-size:15px;
+  font-weight:bold;
+  margin-top:5px;
+}
+
+h1{
+  margin:5px;
+  font-size:28px;
+  color:red;
+  font-weight:bold;
+}
+
+.container{
+  display:flex;
+  gap:10px;
+  flex-direction:column;
+  justify-content:center;
+  max-width:500px;
+  margin:auto;
+}
+
+.table-section{
+  background:#fff;
+  border-radius:12px;
+  padding:12px;
+  width:100%;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+  box-sizing:border-box;
+  margin-bottom:10px;
+  border:2px solid #ccc;
+}
+
+.table-section h3{
+  margin-bottom:10px;
+  font-size:20px;
+  text-align:center;
+}
+
+.row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:7px;
+}
+
+.row:nth-child(even){
+  background:#f7f7f7;
+}
+
+label{
+  width:40%;
+  text-align:right;
+  font-weight:800;
+  font-size:17px;
+  color:#000;
+}
+
+input, select{
+  width:55%;
+  padding:9px;
+  font-size:16px;
+  text-align:center;
+  border-radius:6px;
+  border:1px solid #ccc;
+  box-sizing: border-box;
+}
+
+input[readonly]{
+  background:#eee;
+}
+
+.net-box{
+  margin-top:15px;
+  background:#fff;
+  border-radius:15px;
+  padding:15px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.15);
+  max-width:500px;
+  margin:auto;
+}
+
+.net-title{
+  font-size:20px;
+  font-weight:900;
+  margin-bottom:10px;
+}
+
+.net-value{
+  font-size:28px;
+  font-weight:bold;
+}
+
+.red-bold{
+  color:red;
+  font-weight:bold;
+  font-size:20px;
+}
+
+#finalPension {
+  font-size:60px;       
+  font-weight:bold;
+  color:red;
+  text-align:center;
+}
+
+.row label.final-label {
+  font-size:24px;     
+  font-weight:bold;
+  color:red;
+}
+
+.buttons{
+  margin-top:15px;
+}
+
+button{
+  padding:12px 20px;
+  font-size:16px;
+  border:none;
+  border-radius:8px;
+  margin:5px;
+  cursor:pointer;
+}
+
+.clear{background:#dc3545;color:white;}
+.print{background:#007bff;color:white;}
+
+@media(max-width:768px){
+  .container{
+    width:100%;
+  }
+  input, select{
+    width:60%;
+  }
+  .net-box{
+    width:90%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="pensionCalculator">
+
+<!-- Header -->
+<div class="header-container">
+<img src="90.png" alt="لوجو الموقع">
+<div class="gift">🎁 هدية مجانية من قناة حسن أبو الحسن على اليوتيوب</div>
+<h1>حاسبة زيادات المعاش 2026</h1>
+</div>
+
+<div class="container">
+
+<!-- قسم بيانات صاحب المعاش -->
+<div class="table-section">
+<h3>بيانات صاحب المعاش</h3>
+
+<div class="row">
+<label>نوع المعاش</label>
+<select id="pensionType" onchange="updateLabels()">
+  <option value="owner">صاحب معاش</option>
+  <option value="heirs">ورثة معاش</option>
+</select>
+</div>
+
+<div class="row">
+<label id="dateLabel">تاريخ المعاش</label>
+<input type="number" id="day" placeholder="يوم" min="1" max="31" oninput="calculateExceptionalGrant()">
+<input type="number" id="month" placeholder="شهر" min="1" max="12" oninput="calculateExceptionalGrant()">
+<input type="number" id="year" placeholder="سنة" min="1900" max="2100" oninput="calculateExceptionalGrant()">
+</div>
+
+<div class="row" id="heirsShareRow" style="display:none">
+<label>نصيبك من المعاش</label>
+<select id="heirsShare" onchange="calculateExceptionalGrant()">
+<option value="0.75">ثلاثة أرباع المعاش</option>
+<option value="0.5">نصف المعاش</option>
+<option value="0.6667">ثلثي المعاش</option>
+<option value="0.3333">ثلث المعاش</option>
+<option value="0.25">ربع المعاش</option>
+<option value="0.2">خمس أسداس المعاش</option>
+<option value="0.1667">سدس المعاش</option>
+</select>
+</div>
+
+<div class="row">
+<label>المنح الاستثنائية المضافة</label>
+<input type="number" id="exceptionalGrant" readonly>
+</div>
+
+</div>
+
+<!-- قسم حساب زيادة المعاش 2026 -->
+<div class="table-section">
+<h3>حساب زيادة المعاش 2026</h3>
+
+<div class="row">
+<label id="currentPensionLabel">قيمة المعاش الحالي</label>
+<input type="number" id="currentPension" step="0.01" oninput="calculateIncrease()">
+</div>
+
+<div class="row">
+<label id="originalPensionLabel">قيمة المعاش الأصلي</label>
+<input type="number" id="originalPension" readonly>
+</div>
+
+<div class="row">
+<label>نسبة زيادة المعاش 2026 (%)</label>
+<input type="number" id="increasePercent" oninput="calculateIncrease()">
+</div>
+
+<div class="row">
+<label>الحد الأدنى للزيادة</label>
+<input type="number" id="minIncrease" oninput="calculateIncrease()">
+</div>
+
+<div class="row">
+<label>الحد الأقصى للزيادة</label>
+<input type="number" id="maxIncrease" oninput="calculateIncrease()">
+</div>
+
+<div class="row">
+<label>قيمة الزيادة</label>
+<input type="number" id="increaseValue" readonly class="red-bold">
+</div>
+
+<div class="row">
+<label>المنحة الاستثنائية</label>
+<input type="number" id="exceptionalBonus" oninput="calculateIncrease()">
+</div>
+
+<div class="row">
+<label>إجمالي زيادات 2026</label>
+<input type="number" id="totalIncreases" readonly class="red-bold">
+</div>
+
+<div class="row">
+<label class="final-label">إجمالي المعاش بعد الزيادات</label>
+<div class="net-value" id="finalPension">0</div>
+</div>
+
+</div>
+
+<!-- Buttons -->
+<div class="buttons">
+<button class="clear" onclick="clearData()">مسح البيانات</button>
+<button class="print" onclick="window.print()">طباعة</button>
+</div>
+
+</div>
+
+<script>
+// تحديث الأسماء وعرض خانة الورثة
+function updateLabels(){
+  let type = document.getElementById("pensionType").value;
+  let dateLabel = document.getElementById("dateLabel");
+  let heirsRow = document.getElementById("heirsShareRow");
+  let currentLabel = document.getElementById("currentPensionLabel");
+  let originalLabel = document.getElementById("originalPensionLabel");
+
+  if(type === "heirs"){
+    dateLabel.innerText = "تاريخ خروج صاحب المعاش الأصلي على المعاش";
+    heirsRow.style.display = "flex";
+    currentLabel.innerText = "قيمة نصيبك الحالي من المعاش";
+    originalLabel.innerText = "نصيبك الأصلي من المعاش";
+  }else{
+    dateLabel.innerText = "تاريخ المعاش";
+    heirsRow.style.display = "none";
+    currentLabel.innerText = "قيمة المعاش الحالي";
+    originalLabel.innerText = "قيمة المعاش الأصلي";
+  }
+
+  calculateExceptionalGrant();
+  calculateIncrease();
+}
+
+// حساب المنح الاستثنائية
+function calculateExceptionalGrant(){
+  let day = parseInt(document.getElementById("day").value) || 0;
+  let month = parseInt(document.getElementById("month").value) || 0;
+  let year = parseInt(document.getElementById("year").value) || 0;
+
+  let exceptional = 0;
+  if(day && month && year){
+    let retirement = new Date(year, month-1, day);
+    let cutoff1 = new Date(2022,10,1);
+    let cutoff2Start = new Date(2022,10,1);
+    let cutoff2End = new Date(2023,8,30);
+    let cutoff3 = new Date(2023,9,1);
+
+    if(retirement < cutoff1){
+      exceptional = 600;
+    } else if(retirement >= cutoff2Start && retirement <= cutoff2End){
+      exceptional = 300;
+    } else if(retirement >= cutoff3){
+      exceptional = 0;
+    }
+  }
+
+  let type = document.getElementById("pensionType").value;
+  if(type === "heirs"){
+    let share = parseFloat(document.getElementById("heirsShare").value) || 1;
+    exceptional *= share;
+  }
+
+  document.getElementById("exceptionalGrant").value = exceptional;
+  calculateIncrease();
+}
+
+// حساب الزيادة وإجمالي الزيادات
+function calculateIncrease(){
+  let type = document.getElementById("pensionType").value;
+  let current = parseFloat(document.getElementById("currentPension").value) || 0;
+  let exceptionalGrant = parseFloat(document.getElementById("exceptionalGrant").value) || 0;
+  let share = parseFloat(document.getElementById("heirsShare").value) || 1;
+
+  // تعديل حساب نصيبك الأصلي حسب نوع المعاش
+  let original;
+  if(type === "heirs"){
+    original = current - exceptionalGrant - (10 * share);
+  }else if(type === "owner"){
+    original = current - exceptionalGrant - 10;
+  }
+  document.getElementById("originalPension").value = original.toFixed(2);
+
+  let percent = parseFloat(document.getElementById("increasePercent").value) || 0;
+  let increase = original * (percent/100);
+
+  let minInc = parseFloat(document.getElementById("minIncrease").value) || 0;
+  let maxInc = parseFloat(document.getElementById("maxIncrease").value) || Infinity;
+
+  if(type === "heirs"){
+    minInc *= share;
+    maxInc *= share;
+  }
+
+  if(increase < minInc) increase = minInc;
+  if(increase > maxInc) increase = maxInc;
+
+  document.getElementById("increaseValue").value = increase.toFixed(2);
+
+  let exceptionalBonus = parseFloat(document.getElementById("exceptionalBonus").value) || 0;
+
+  let total;
+  if(type === "heirs"){
+    total = increase + (exceptionalBonus * share);
+  }else{
+    total = increase + exceptionalBonus;
+  }
+
+  document.getElementById("totalIncreases").value = total.toFixed(2);
+
+  let finalPension = current + total;
+  document.getElementById("finalPension").innerText = finalPension.toFixed(2);
+}
+
+// مسح البيانات
+function clearData(){
+  let inputs = document.querySelectorAll("input");
+  inputs.forEach(i=>{
+    if(i.id !== "exceptionalGrant" && i.id !== "increaseValue" && i.id !== "totalIncreases" && i.id !== "originalPension"){
+      i.value="";
+    } else {
+      i.value = 0;
+    }
+  });
+  document.getElementById("exceptionalGrant").value = 0;
+  document.getElementById("increaseValue").value = 0;
+  document.getElementById("totalIncreases").value = 0;
+  document.getElementById("originalPension").value = 0;
+  document.getElementById("finalPension").innerText = 0;
+  updateLabels();
+}
+</script>
+
+</body>
+</html>
